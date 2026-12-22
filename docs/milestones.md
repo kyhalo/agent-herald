@@ -18,7 +18,7 @@ Python + `winrt-*`，由 uv 管理。
 
 | 阶段 | 目标 | 状态 |
 |---|---|---|
-| M0 可行性实验 | 验证 Skill + 命令行调用 Windows Toast 的可行性 | 计划中 |
+| M0 可行性实验 | 验证 Skill + 命令行调用 Windows Toast 的可行性 | 功能完成，待验收 |
 | M1 Toast 可用版 | 统一风格，供多个 Agent 日常使用 | 未开始 |
 | M2 多渠道 | 接入 Email 和 IM | 未开始 |
 | M3 按需扩展 | 条件触发、交互回传、MCP | 待评估 |

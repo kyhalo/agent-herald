@@ -2,8 +2,12 @@
 name = "agent-herald"
 version = "0.1.0"
 description = "供 AI Agent 使用的统一通知命令行工具"
+readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
+    "resvg-py==0.5.0",
     "winrt-runtime==4.2.1",
     "winrt-Windows.Data.Xml.Dom==4!10.0.28000.3231",
     "winrt-Windows.Foundation==4!10.0.28000.3231",
@@ -17,6 +21,10 @@ hrd = "agent_herald.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+addopts = "-m 'not windows'"
+markers = ["windows: 会弹出真实通知并临时登记测试身份，用 pytest -m windows 运行"]
 
 [build-system]
 requires = ["uv_build>=0.10.8,<0.11"]
