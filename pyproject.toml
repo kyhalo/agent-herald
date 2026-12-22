@@ -1,0 +1,26 @@
+[project]
+name = "agent-herald"
+version = "0.1.0"
+description = "供 AI Agent 使用的统一通知命令行工具"
+requires-python = ">=3.11"
+dependencies = [
+    "winrt-runtime==4.2.1",
+    "winrt-Windows.Data.Xml.Dom==4!10.0.28000.3231",
+    "winrt-Windows.Foundation==4!10.0.28000.3231",
+    "winrt-Windows.Foundation.Collections==4!10.0.28000.3231",
+    "winrt-Windows.UI.Notifications==4!10.0.28000.3231",
+]
+
+[project.scripts]
+herald = "agent_herald.cli:main"
+hrd = "agent_herald.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["uv_build>=0.10.8,<0.11"]
+build-backend = "uv_build"
+
+[tool.uv]
+environments = ["sys_platform == 'win32'"]
