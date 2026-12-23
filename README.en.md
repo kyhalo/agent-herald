@@ -105,6 +105,10 @@ Run `herald <command> --help` for all options.
 
 No administrator rights or background processes are needed. `herald remove --source <identity>` deletes this data and all notifications of that identity.
 
+## Contributing
+
+See [CONTRIBUTING.en.md](CONTRIBUTING.en.md) for development, commit conventions and releases.
+
 ## License
 
 [MIT](LICENSE)

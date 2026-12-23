@@ -105,6 +105,10 @@ herald remove --source build
 
 不需要管理员权限，也没有后台进程。`herald remove --source <身份>` 会删除该身份的这些数据和全部通知。
 
+## 参与贡献
+
+开发方式、提交规范和发布流程见 [贡献指南](https://github.com/kyhalo/agent-herald/blob/main/CONTRIBUTING.md)。
+
 ## 许可证
 
 [MIT](https://github.com/kyhalo/agent-herald/blob/main/LICENSE)
