@@ -15,6 +15,10 @@ dependencies = [
     "winrt-Windows.UI.Notifications==4!10.0.28000.3231",
 ]
 
+[project.urls]
+Repository = "https://github.com/kyhalo/agent-herald"
+Issues = "https://github.com/kyhalo/agent-herald/issues"
+
 [project.scripts]
 herald = "agent_herald.cli:main"
 hrd = "agent_herald.cli:main"

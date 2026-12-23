@@ -1,0 +1,60 @@
+name: Release
+
+# 推送 v0.1.0 这样的标签后：测试该提交，发布到 PyPI，并创建 GitHub Release。
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.13'
+      - run: uv run --locked pytest
+
+  publish:
+    name: Publish to PyPI
+    needs: test
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: write # 创建 GitHub Release
+      id-token: write # PyPI 可信发布（OIDC）和来源证明
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Check that the tag matches the version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(uv version --short)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match version $version in pyproject.toml."
+            exit 1
+          fi
+
+      - run: uv build
+
+      # 不需要令牌：PyPI 信任本仓库的这个流水线（在 PyPI 项目的 Trusted Publisher 中配置）。
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # 只含数字和点的是正式版，其他（如 v0.2.0rc1）是预发布版
+          if [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)*$ ]]; then
+            gh release create "$TAG" dist/*.whl dist/*.tar.gz --verify-tag --generate-notes
+          else
+            gh release create "$TAG" dist/*.whl dist/*.tar.gz --verify-tag --generate-notes --prerelease
+          fi

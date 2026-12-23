@@ -1,0 +1,32 @@
+name: Pull request
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    name: Conventional title
+    runs-on: ubuntu-latest
+    steps:
+      # PR 以 squash 方式合并，标题会成为 main 上的提交说明。
+      # 标题通过环境变量传入，不直接拼进脚本，避免注入。
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          LC_ALL: C.UTF-8 # 按字符而不是字节处理中文
+        run: |
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: [^ ].*[^.。 ]$'
+          if ! printf '%s' "$TITLE" | grep -Eq "$pattern"; then
+            echo "::error::The title must follow Conventional Commits, e.g. fix(icons): sharpen the small icon"
+            echo "Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert."
+            echo "Use an ASCII colon followed by one space, and no trailing period."
+            exit 1
+          fi
+          if [ "${#TITLE}" -gt 72 ]; then
+            echo "::error::The title is ${#TITLE} characters long; keep it within 72."
+            exit 1
+          fi

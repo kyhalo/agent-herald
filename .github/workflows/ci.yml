@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python }})
+    # 程序依赖 Windows 注册表和通知接口，只能在 Windows 上测试
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      # 会弹出通知的真实环境测试默认不运行，需要在本机用 pytest -m windows 执行
+      - run: uv run --locked pytest
+
+  package:
+    name: Package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.13'
+      - run: uv build
+      # 从安装包运行，确认图标等文件已打包、两个命令都可用
+      - name: Check the package
+        shell: bash
+        run: |
+          wheel=$(ls dist/*.whl)
+          uvx --from "$wheel" herald --version
+          uvx --from "$wheel" hrd --version
+          uv run --isolated --no-project --with "$wheel" python -c "
+          from agent_herald import icons
+          for name in (icons.DEFAULT, *icons.BUILTIN):
+              assert icons.load(name)[0], name
+          "
